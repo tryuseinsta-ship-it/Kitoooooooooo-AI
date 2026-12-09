@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KITO AI — Your Intelligence. Your World. Your Agent.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: { kito: { 500: '#6366f1', 600: '#4f46e5' } }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#070b14] dark:text-slate-100 min-h-screen transition-colors">
+
+  <!-- AUTH SCREEN -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 p-8 shadow-2xl">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="text-2xl font-bold bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">KITO AI</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="tagline">ذكاءك. عالمك. وكيلك.</p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="toggleLang()" class="px-2.5 py-1 text-xs rounded-lg border border-slate-300 dark:border-slate-700" id="auth-lang-btn">EN</button>
+          <button type="button" onclick="toggleTheme()" class="px-2.5 py-1 text-xs rounded-lg border border-slate-300 dark:border-slate-700">🌓</button>
+        </div>
+      </div>
+
+      <div class="flex gap-2 mb-5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+        <button id="tab-login" type="button" onclick="switchAuthTab('login')" class="flex-1 py-2 text-sm font-medium rounded-lg bg-white dark:bg-slate-900 shadow" data-i18n="login">تسجيل الدخول</button>
+        <button id="tab-register" type="button" onclick="switchAuthTab('register')" class="flex-1 py-2 text-sm font-medium rounded-lg text-slate-500" data-i18n="register">حساب جديد</button>
+      </div>
+
+      <form onsubmit="handleAuth(event)" class="space-y-4">
+        <div id="name-field" class="hidden">
+          <label class="block text-xs font-medium mb-1" data-i18n="fullName">الاسم الكامل</label>
+          <input id="auth-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm" placeholder="KITO User" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1" data-i18n="email">البريد الإلكتروني</label>
+          <input id="auth-email" type="email" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm" placeholder="name@company.com" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1" data-i18n="password">كلمة المرور</label>
+          <input id="auth-password" type="password" required minlength="6" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm" placeholder="••••••••" />
+        </div>
+        <div id="auth-error" class="hidden text-xs text-rose-500 bg-rose-500/10 p-2.5 rounded-lg"></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm transition" data-i18n="submitAuth">متابعة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col md:flex-row">
+    <aside class="w-full md:w-72 border-b md:border-b-0 md:border-e border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0b101d] flex flex-col justify-between p-4 shrink-0">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xl font-bold bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">KITO AI</div>
+            <div class="text-[11px] text-slate-400" id="user-badge"></div>
+          </div>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="toggleLang()" class="px-2 py-1 text-xs rounded-lg border border-slate-300 dark:border-slate-700" id="lang-btn">EN</button>
+            <button type="button" onclick="toggleTheme()" class="px-2 py-1 text-xs rounded-lg border border-slate-300 dark:border-slate-700">🌓</button>
+          </div>
+        </div>
+
+        <button type="button" onclick="startNewChat()" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium flex items-center justify-center gap-2">
+          <span>+</span><span data-i18n="newChat">محادثة جديدة</span>
+        </button>
+
+        <nav class="grid grid-cols-2 md:grid-cols-1 gap-1 text-sm">
+          <button onclick="showPage('dashboard')" data-page="dashboard" class="nav-btn text-start px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80" data-i18n="navDashboard">📊 لوحة التحكم</button>
+          <button onclick="showPage('chat')" data-page="chat" class="nav-btn text-start px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80" data-i18n="navChat">💬 المحادثة الذكية</button>
+          <button onclick="showPage('agents')" data-page="agents" class="nav-btn text-start px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80" data-i18n="navAgents">🤖 الوكلاء</button>
+          <button onclick="showPage('projects')" data-page="projects" class="nav-btn text-start px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80" data-i18n="navProjects">📁 المشاريع</button>
+          <button onclick="showPage('automation')" data-page="automation" class="nav-btn text-start px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80" data-i18n="navAutomation">⚡ الأتمتة</button>
+          <button onclick="showPage('files')" data-page="files" class="nav-btn text-start px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80" data-i18n="navFiles">📄 الملفات</button>
+          <button onclick="showPage('memory')" data-page="memory" class="nav-btn text-start px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80" data-i18n="navMemory">🧠 الذاكرة</button>
+          <button onclick="showPage('settings')" data-page="settings" class="nav-btn text-start px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80" data-i18n="navSettings">⚙️ الإعدادات</button>
+          <button onclick="showPage('account')" data-page="account" class="nav-btn text-start px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80" data-i18n="navAccount">💳 الحساب</button>
+        </nav>
+
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 hidden md:block">
+          <div class="text-xs font-semibold text-slate-400 mb-2" data-i18n="recentConvs">المحادثات الأخيرة</div>
+          <div id="conv-list" class="space-y-1 max-h-40 overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+
+      <button type="button" onclick="logout()" class="mt-4 w-full py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-700 text-xs text-rose-500 hover:bg-rose-500/10" data-i18n="logout">تسجيل الخروج</button>
+    </aside>
+
+    <main class="flex-1 p-5 md:p-6 overflow-y-auto max-h-screen">
+      <!-- DASHBOARD -->
+      <section id="page-dashboard" class="page space-y-6">
+        <h2 class="text-2xl font-bold" data-i18n="navDashboard">📊 لوحة التحكم</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="dash-kpis"></div>
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+          <h3 class="font-semibold mb-3" data-i18n="quickLaunch">انطلاق سريع</h3>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="showPage('chat')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm" data-i18n="openChat">بدء محادثة جديدة</button>
+            <button onclick="showPage('files')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm" data-i18n="uploadAnalyze">رفع وتحليل ملف</button>
+            <button onclick="showPage('automation')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm" data-i18n="createWorkflow">إنشاء مسار أتمتة</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAT -->
+      <section id="page-chat" class="page hidden flex flex-col h-[calc(100vh-4rem)]">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex flex-wrap gap-2 items-center">
+            <select id="chat-agent" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"></select>
+            <select id="chat-model" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"></select>
+            <select id="chat-project" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"></select>
+          </div>
+          <label class="flex items-center gap-1.5 text-xs text-slate-400">
+            <input type="checkbox" id="confirm-sensitive" />
+            <span data-i18n="confirmSensitive">تأكيد الإجراءات الحساسة</span>
+          </label>
+        </div>
+        <div id="chat-messages" class="flex-1 overflow-y-auto py-4 space-y-4"></div>
+        <div id="chat-attached-files" class="flex flex-wrap gap-2 py-1 text-xs"></div>
+        <form onsubmit="sendChat(event)" class="pt-3 border-t border-slate-200 dark:border-slate-800 flex gap-2 items-end">
+          <label class="cursor-pointer px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm">
+            📎<input type="file" class="hidden" onchange="uploadFromChat(event)" />
+          </label>
+          <textarea id="chat-input" rows="2" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm resize-none" placeholder="اكتب مهمتك أو سؤالك لـ KITO..."></textarea>
+          <button id="chat-send-btn" type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-medium" data-i18n="send">إرسال</button>
+          <button id="chat-stop-btn" type="button" onclick="stopChat()" class="hidden px-4 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-medium" data-i18n="stop">إيقاف</button>
+        </form>
+      </section>
+
+      <!-- AGENTS -->
+      <section id="page-agents" class="page hidden space-y-4">
+        <h2 class="text-2xl font-bold" data-i18n="navAgents">🤖 الوكلاء</h2>
+        <div id="agents-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- PROJECTS -->
+      <section id="page-projects" class="page hidden space-y-4">
+        <h2 class="text-2xl font-bold" data-i18n="navProjects">📁 المشاريع</h2>
+        <form onsubmit="createProject(event)" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+          <input id="proj-name" required placeholder="Project Name / اسم المشروع" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm" />
+          <input id="proj-desc" placeholder="Description / الوصف" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium" data-i18n="create">إنشاء</button>
+        </form>
+        <div id="projects-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- AUTOMATION -->
+      <section id="page-automation" class="page hidden space-y-4">
+        <h2 class="text-2xl font-bold" data-i18n="navAutomation">⚡ الأتمتة</h2>
+        <form onsubmit="createWorkflow(event)" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
+          <input id="wf-name" required placeholder="Workflow Name / اسم المسار" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm" />
+          <select id="wf-trigger" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm">
+            <option value="manual">Manual</option>
+            <option value="schedule">Schedule (Cron)</option>
+            <option value="webhook">Webhook</option>
+          </select>
+          <input id="wf-step" placeholder="Action Step / خطوة التنفيذ" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium" data-i18n="create">إنشاء</button>
+        </form>
+        <div id="workflows-list" class="space-y-3"></div>
+      </section>
+
+      <!-- FILES -->
+      <section id="page-files" class="page hidden space-y-4">
+        <h2 class="text-2xl font-bold" data-i18n="navFiles">📄 الملفات</h2>
+        <div class="rounded-2xl border border-dashed border-indigo-500/60 bg-indigo-500/5 p-6 text-center">
+          <input type="file" onchange="uploadFilePage(event)" class="text-sm" />
+          <p class="text-xs text-slate-400 mt-2">CSV, JSON, TXT, Markdown</p>
+        </div>
+        <div id="files-list" class="space-y-3"></div>
+      </section>
+
+      <!-- MEMORY -->
+      <section id="page-memory" class="page hidden space-y-4">
+        <h2 class="text-2xl font-bold" data-i18n="navMemory">🧠 الذاكرة</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <form onsubmit="createMemory(event)" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+            <input id="mem-title" required placeholder="Title / العنوان" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm" />
+            <textarea id="mem-content" required rows="3" placeholder="Knowledge / المعلومة" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm"></textarea>
+            <div class="flex gap-2">
+              <select id="mem-privacy" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm">
+                <option value="private">Private</option>
+                <option value="workspace">Workspace</option>
+              </select>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium" data-i18n="save">حفظ</button>
+            </div>
+          </form>
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+            <div class="flex gap-2">
+              <input id="mem-search-q" placeholder="Semantic Search / بحث..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm" />
+              <button onclick="searchMemories()" class="px-4 py-2 rounded-xl bg-cyan-600 text-white text-sm" data-i18n="search">بحث</button>
+            </div>
+            <div id="mem-search-results" class="text-xs space-y-2 max-h-40 overflow-y-auto"></div>
+          </div>
+        </div>
+        <div id="memories-list" class="space-y-2"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="page-settings" class="page hidden space-y-5">
+        <h2 class="text-2xl font-bold" data-i18n="navSettings">⚙️ الإعدادات</h2>
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+          <h3 class="font-semibold">Backend Server URL (Optional)</h3>
+          <p class="text-xs text-slate-400">يعمل التطبيق مباشرة على GitHub Pages. إذا قمت بنشر خادم FastAPI خارجياً أضف رابطه هنا:</p>
+          <div class="flex gap-2">
+            <input id="backend-url-input" placeholder="https://your-kito-backend.onrender.com" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm" />
+            <button onclick="saveBackendUrl()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm" data-i18n="save">حفظ</button>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+          <h3 class="font-semibold mb-3">Audit Logs</h3>
+          <div id="audit-logs-list" class="space-y-1.5 text-xs max-h-60 overflow-y-auto"></div>
+        </div>
+      </section>
+
+      <!-- ACCOUNT -->
+      <section id="page-account" class="page hidden space-y-4">
+        <h2 class="text-2xl font-bold" data-i18n="navAccount">💳 الحساب</h2>
+        <div id="usage-card" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5"></div>
+        <div id="plans-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
